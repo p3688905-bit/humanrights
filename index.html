@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國家人權博物館參訪報告：歷史記憶與 AI 的跨時空對話</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2c3e50',
+                        secondary: '#34495e',
+                        accent: '#3b82f6',
+                        highlight: '#eff6ff',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f3f4f6;
+            color: #333;
+            line-height: 1.6;
+        }
+        .section-card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .task-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            background-color: #fafafa;
+        }
+        .form-input {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            font-family: inherit;
+            background-color: #fff;
+            transition: all 0.2s ease;
+            resize: vertical;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        .img-preview-container img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 4px;
+            margin-top: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            object-fit: contain;
+        }
+        /* 新增：儲存提示樣式 */
+        .save-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #10b981;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .save-notification.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="antialiased pb-12">
+    <!-- 新增：儲存提示元件 -->
+    <div id="saveNotification" class="save-notification">已自動儲存作答內容 ✔️</div>
+
+    <header class="bg-primary text-white py-12 px-6 mb-8 text-center shadow-md">
+        <div class="max-w-4xl mx-auto">
+            <span class="text-4xl mb-4 block">📝</span>
+            <h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-4 leading-tight">國家人權博物館參訪報告</h1>
+            <p class="text-xl md:text-2xl font-light opacity-90">歷史記憶與 AI 的跨時空對話</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 md:px-6">
+
+        <div class="bg-white rounded-lg p-6 mb-8 shadow-sm border-t-4 border-gray-800">
+            <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">基本資料（此部分將匯出為作業封面）</h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700">班級 / 系級</label>
+                    <input type="text" id="info-class" class="form-input" placeholder="例如：高二甲班">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700">學號</label>
+                    <input type="text" id="info-id" class="form-input" placeholder="輸入學號">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700">姓名</label>
+                    <input type="text" id="info-name" class="form-input" placeholder="輸入姓名">
+                </div>
+            </div>
+        </div>
+
+        <section class="section-card">
+            <h2 class="text-2xl font-bold text-secondary flex items-center mb-4 border-b-2 border-gray-200 pb-2">
+                <span class="bg-gray-200 text-gray-700 text-sm py-1 px-3 rounded-full mr-3">15%</span>
+                第一部分：行前準備與歷史對位
+            </h2>
+            <div class="space-y-6">
+                <div>
+                    <label class="font-bold text-gray-800 block text-lg">1. 先備知識簡答：</label>
+                    <p class="mt-1 text-sm text-gray-600">請用自己的話，簡短說明什麼是「白色恐怖」？以及「轉型正義」的核心目的是什麼？</p>
+                    <textarea id="q1-1" class="form-input" rows="4" placeholder="請在此輸入你的回答..."></textarea>
+                </div>
+                <div>
+                    <label class="font-bold text-gray-800 block text-lg">2. 設定參訪焦點：</label>
+                    <p class="mt-1 text-sm text-gray-600">挑選一個你最想在現場深入了解的展區、空間或受難者故事，並說明選擇的原因。</p>
+                    <textarea id="q1-2" class="form-input" rows="4" placeholder="請在此輸入你選擇的焦點與原因..."></textarea>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2 class="text-2xl font-bold text-secondary flex items-center mb-4 border-b-2 border-gray-200 pb-2">
+                <span class="bg-gray-200 text-gray-700 text-sm py-1 px-3 rounded-full mr-3">35%</span>
+                第二部分：實地踏查與感受紀錄
+            </h2>
+            
+            <div class="mb-6 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <label class="font-bold block text-gray-700 mb-2">📸 上傳現場拍攝照片 (可選多張)：</label>
+                <input type="file" class="form-input bg-white" accept="image/*" multiple onchange="previewImages(this, 'preview-part2')">
+                <div id="preview-part2" class="img-preview-container flex flex-wrap gap-4 mt-2"></div>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label class="font-bold text-gray-800 block text-lg">1. 空間的溫度：</label>
+                    <p class="mt-1 text-sm text-gray-600">走進你行前設定的「參訪焦點」空間時，你的五官感受是什麼？</p>
+                    <textarea id="q2-1" class="form-input" rows="4" placeholder="請描述你的現場五官感受..."></textarea>
+                </div>
+                <div>
+                    <label class="font-bold text-gray-800 block text-lg">2. 故事的重量：</label>
+                    <p class="mt-1 text-sm text-gray-600">哪一件文物或故事最讓你震撼？請簡述背景並寫下觸動你的原因。</p>
+                    <textarea id="q2-2" class="form-input" rows="5" placeholder="請在此記錄讓你震撼的故事與原因..."></textarea>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-card border-2 border-accent bg-highlight">
+            <h2 class="text-2xl font-bold text-blue-800 border-none pb-2 mb-4 flex items-center border-b-2 border-blue-200">
+                第三部分：融入 AI 元素——跨時空的科技對話
+            </h2>
+            <p class="text-blue-900 mb-4 font-medium">歷史是過去的對話，請從以下 A、B 兩項 AI 任務中擇一作答。</p>
+
+            <div class="mb-6">
+                <label class="font-bold text-blue-900 block mb-2">📌 請選擇你完成的任務：</label>
+                <div class="flex gap-4">
+                    <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 border rounded shadow-sm hover:bg-blue-50">
+                        <input type="radio" name="ai_task" value="A" class="w-4 h-4 text-blue-600" checked>
+                        <span>我選擇 <strong>任務 A</strong> (文字生成)</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 border rounded shadow-sm hover:bg-purple-50">
+                        <input type="radio" name="ai_task" value="B" class="w-4 h-4 text-purple-600">
+                        <span>我選擇 <strong>任務 B</strong> (圖像生成)</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- 任務 A -->
+                <div class="task-card bg-white shadow-sm border-l-4 border-blue-400">
+                    <h3 class="text-xl font-bold text-blue-700 mb-4">任務 A：與歷史的 AI 模擬對話</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="font-bold text-sm text-gray-700 block">1. 提示詞 (Prompt)：</label>
+                            <p class="text-xs text-gray-500 mb-1">請貼上你輸入給 AI 的角色設定與問題。</p>
+                            <textarea id="taskA-1" class="form-input text-sm" rows="3" placeholder="請貼上你的 Prompt..."></textarea>
+                        </div>
+                        <div>
+                            <label class="font-bold text-sm text-gray-700 block">2. AI 回覆對話紀錄：</label>
+                            <p class="text-xs text-gray-500 mb-1">請貼上 AI 模擬受難者的回覆內容。</p>
+                            <textarea id="taskA-2" class="form-input text-sm bg-gray-50" rows="5" placeholder="貼上 AI 生成的文字..."></textarea>
+                        </div>
+                        <div class="text-blue-800 bg-blue-50 p-3 rounded mt-2">
+                            <label class="font-bold block text-sm">3. AI 批判與反思：</label>
+                            <p class="text-xs text-blue-600 mb-1">AI 的回答符合史實嗎？有沒有不合理的用語？</p>
+                            <textarea id="taskA-3" class="form-input text-sm bg-white" rows="5" placeholder="請寫下你的反思..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 任務 B -->
+                <div class="task-card bg-white shadow-sm border-l-4 border-purple-400">
+                    <h3 class="text-xl font-bold text-purple-700 mb-4">任務 B：看不見的歷史氛圍</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="font-bold text-sm text-gray-700 block">1. 繪圖提示詞 (Prompt)：</label>
+                            <p class="text-xs text-gray-500 mb-1">請貼上你用來生成歷史情境的詳細提示詞。</p>
+                            <textarea id="taskB-1" class="form-input text-sm" rows="3" placeholder="請貼上你的 Prompt..."></textarea>
+                        </div>
+                        <div>
+                            <label class="font-bold text-sm text-gray-700 block mb-2">2. 上傳 AI 生成的圖像：</label>
+                            <input type="file" class="form-input text-sm bg-white" accept="image/*" onchange="previewImages(this, 'preview-part3')">
+                            <div id="preview-part3" class="img-preview-container flex justify-center mt-2"></div>
+                        </div>
+                        <div class="text-purple-800 bg-purple-50 p-3 rounded mt-2">
+                            <label class="font-bold block text-sm">3. 創作理念與反思：</label>
+                            <p class="text-xs text-purple-600 mb-1">這張圖片有成功傳達氛圍嗎？為何選擇這些提示詞？</p>
+                            <textarea id="taskB-2" class="form-input text-sm bg-white" rows="5" placeholder="請寫下反思..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2 class="text-2xl font-bold text-secondary flex items-center mb-4 border-b-2 border-gray-200 pb-2">
+                <span class="bg-gray-200 text-gray-700 text-sm py-1 px-3 rounded-full mr-3">20%</span>
+                第四部分：現代連結與總結反思
+            </h2>
+            <div class="space-y-6">
+                <div>
+                    <label class="font-bold text-gray-800 block text-lg">1. 人權的現代意義：</label>
+                    <p class="mt-1 text-sm text-gray-600">走出博物館，回到 21 世紀的今天。你認為台灣或世界上，還有哪些權利正在受到侵害？</p>
+                    <textarea id="q4-1" class="form-input" rows="4" placeholder="請在此輸入你的觀察..."></textarea>
+                </div>
+                <div>
+                    <label class="font-bold text-gray-800 block text-lg">2. 總結：</label>
+                    <p class="mt-1 text-sm text-gray-600">這次參訪加上 AI 的實作體驗，對你理解「人權」與「自由」有什麼樣的改變或啟發？</p>
+                    <textarea id="q4-2" class="form-input" rows="4" placeholder="請為本次作業寫下總結..."></textarea>
+                </div>
+            </div>
+        </section>
+
+        <div class="text-center my-10">
+            <!-- 新增：手動儲存按鈕 -->
+            <button onclick="saveFormData()" class="bg-green-600 hover:bg-green-700 text-white text-lg font-bold py-2 px-6 rounded-full shadow-lg transition transform hover:-translate-y-1 inline-flex items-center justify-center mr-4 mb-4">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                手動儲存作答內容
+            </button>
+            <!-- 新增：清除儲存按鈕 -->
+            <button onclick="clearSavedData()" class="bg-red-500 hover:bg-red-600 text-white text-lg font-bold py-2 px-6 rounded-full shadow-lg transition transform hover:-translate-y-1 inline-flex items-center justify-center mb-4">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                清除已儲存的內容
+            </button>
+            <br>
+            <button onclick="generateWordDocument()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-lg font-bold py-4 px-10 rounded-full shadow-xl transition transform hover:-translate-y-1 inline-flex items-center justify-center border-4 border-indigo-200">
+                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                完成作答，下載精美 Word 檔
+            </button>
+            <p class="text-sm text-gray-500 mt-3">💡 系統會為您自動生成包含封面的正式作業格式。</p>
+        </div>
+
+    </main>
+
+    <script>
+        // ========== 新增：暫存功能核心程式 ==========
+        // 儲存表單資料到 localStorage
+        function saveFormData() {
+            // 收集所有表單欄位
+            const formData = {
+                // 基本資料
+                'info-class': document.getElementById('info-class').value,
+                'info-id': document.getElementById('info-id').value,
+                'info-name': document.getElementById('info-name').value,
+                // 第一部分
+                'q1-1': document.getElementById('q1-1').value,
+                'q1-2': document.getElementById('q1-2').value,
+                // 第二部分
+                'q2-1': document.getElementById('q2-1').value,
+                'q2-2': document.getElementById('q2-2').value,
+                // 第三部分 AI 任務選擇
+                'ai_task': document.querySelector('input[name="ai_task"]:checked')?.value || 'A',
+                // 任務 A
+                'taskA-1': document.getElementById('taskA-1').value,
+                'taskA-2': document.getElementById('taskA-2').value,
+                'taskA-3': document.getElementById('taskA-3').value,
+                // 任務 B
+                'taskB-1': document.getElementById('taskB-1').value,
+                'taskB-2': document.getElementById('taskB-2').value,
+                // 第四部分
+                'q4-1': document.getElementById('q4-1').value,
+                'q4-2': document.getElementById('q4-2').value
+            };
+
+            // 儲存到 localStorage
+            localStorage.setItem('humanRightsMuseumForm', JSON.stringify(formData));
+            
+            // 顯示儲存提示
+            showSaveNotification();
+        }
+
+        // 從 localStorage 還原表單資料
+        function loadFormData() {
+            const savedData = localStorage.getItem('humanRightsMuseumForm');
+            if (!savedData) return;
+
+            const formData = JSON.parse(savedData);
+            
+            // 還原文字欄位
+            Object.keys(formData).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.value = formData[key];
+                }
+            });
+
+            // 還原 AI 任務選擇
+            const aiTaskRadio = document.querySelector(`input[name="ai_task"][value="${formData.ai_task}"]`);
+            if (aiTaskRadio) {
+                aiTaskRadio.checked = true;
+            }
+        }
+
+        // 清除儲存的表單資料
+        function clearSavedData() {
+            if (confirm('確定要清除所有已儲存的作答內容嗎？此操作無法復原！')) {
+                localStorage.removeItem('humanRightsMuseumForm');
+                // 清空所有表單欄位
+                document.querySelectorAll('input[type="text"], textarea').forEach(el => el.value = '');
+                document.querySelector('input[name="ai_task"][value="A"]').checked = true;
+                // 清空圖片預覽
+                document.getElementById('preview-part2').innerHTML = '';
+                document.getElementById('preview-part3').innerHTML = '';
+                alert('已清除所有儲存的內容！');
+            }
+        }
+
+        // 顯示儲存成功提示
+        function showSaveNotification() {
+            const notification = document.getElementById('saveNotification');
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        // 自動儲存：監聽所有表單欄位變更
+        function setupAutoSave() {
+            // 監聽所有輸入框和文字域
+            const inputElements = document.querySelectorAll('input[type="text"], textarea, input[type="radio"]');
+            inputElements.forEach(el => {
+                el.addEventListener('input', debounce(saveFormData, 1000)); // 延遲1秒儲存（防止過度觸發）
+                el.addEventListener('change', saveFormData); // Radio按鈕變更時立即儲存
+            });
+        }
+
+        // 防抖函數：避免短時間內重複儲存
+        function debounce(func, delay) {
+            let timeoutId;
+            return function() {
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => func.apply(this, arguments), delay);
+            };
+        }
+
+        // ========== 原有功能保留不變 ==========
+        function previewImages(input, previewContainerId) {
+            const container = document.getElementById(previewContainerId);
+            container.innerHTML = ''; 
+            if (input.files) {
+                Array.from(input.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result; 
+                        img.className = "uploaded-img"; 
+                        container.appendChild(img);
+                    }
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+
+        function getVal(id) {
+            const val = document.getElementById(id).value.trim();
+            if (!val) return '<span style="color:#9ca3af; font-style: italic;">(學生未填寫此題)</span>';
+            return val.replace(/\n/g, '<br>');
+        }
+
+        function getImagesHtml(containerId) {
+            const container = document.getElementById(containerId);
+            const images = container.querySelectorAll('img');
+            let html = '<div style="text-align: center; margin-bottom: 20px;">';
+            if (images.length === 0) {
+                return '<p style="color:#9ca3af; font-style: italic; margin-bottom: 20px;">(未上傳照片)</p>';
+            }
+            images.forEach(img => {
+                html += `<img src="${img.src}" width="400" style="margin: 10px; border: 1px solid #ccc; max-width: 100%;"><br>`;
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function createQuestionHeader(title, subtitle) {
+            let html = `<p class="question-title">${title}</p>`;
+            if (subtitle) {
+                html += `<p class="question-desc">${subtitle}</p>`;
+            }
+            return html;
+        }
+
+        function createAnswerBox(content) {
+            return `
+            <table width="100%" style="border-collapse: collapse; margin-bottom: 25px; margin-top: 5px;">
+                <tr>
+                    <td class="answer-cell">
+                        ${content}
+                    </td>
+                </tr>
+            </table>`;
+        }
+
+        function generateWordDocument() {
+            const className = document.getElementById('info-class').value || '未填寫';
+            const studentId = document.getElementById('info-id').value || '未填寫';
+            const studentName = document.getElementById('info-name').value || '未填寫';
+            
+            // 如果都沒填，給個預設檔名
+            let filePrefix = (className === '未填寫' && studentId === '未填寫' && studentName === '未填寫') 
+                             ? '未命名' : `${className}_${studentId}_${studentName}`;
+            const filename = `${filePrefix}_人權博物館報告.doc`;
+
+            const selectedTask = document.querySelector('input[name="ai_task"]:checked').value;
+
+            let wordHtml = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head>
+                <meta charset='utf-8'>
+                <title>國家人權博物館參訪報告</title>
+                <style>
+                    body { font-family: "微軟正黑體", "Microsoft JhengHei", sans-serif; line-height: 1.6; color: #000; }
+                    
+                    /* 封面樣式 */
+                    .cover-container { text-align: center; margin-top: 150px; margin-bottom: 150px; }
+                    .cover-title { font-size: 32pt; font-weight: bold; color: #0f172a; margin-bottom: 15px; }
+                    .cover-subtitle { font-size: 18pt; color: #64748b; margin-top: 0; margin-bottom: 80px; }
+                    .cover-table { margin: 0 auto; font-size: 16pt; border-collapse: separate; border-spacing: 0 20px; text-align: left; }
+                    .cover-table td { padding: 5px; }
+                    .cover-label { font-weight: bold; color: #1e293b; padding-right: 15px; text-align: right; }
+                    .cover-value { border-bottom: 1px solid #475569; width: 250px; text-align: center; color: #0f172a; }
+
+                    /* 內文標題樣式 */
+                    h2 { color: #0f172a; font-size: 16pt; border-bottom: 2px solid #cbd5e1; padding-bottom: 4px; margin-top: 30px; margin-bottom: 20px; }
+                    
+                    /* 題目樣式：深藍色、粗體、12pt */
+                    .question-title { font-size: 12pt; font-weight: bold; color: #1e3a8a; margin-top: 20px; margin-bottom: 3px; padding: 0; }
+                    /* 題目說明文字樣式：灰色、標準體、10pt */
+                    .question-desc { font-size: 10pt; color: #64748b; margin-top: 0; margin-bottom: 8px; padding: 0; }
+                    
+                    /* 學生答案儲存格樣式 */
+                    .answer-cell { 
+                        border: 1px solid #94a3b8; 
+                        background-color: #f8fafc; 
+                        padding: 12px; 
+                        font-family: '微軟正黑體', sans-serif; 
+                        font-size: 12pt; 
+                        color: #000000; 
+                        line-height: 1.6; 
+                    }
+                </style>
+            </head>
+            <body>
+                
+                <!-- 作業封面設計 -->
+                <div class="cover-container">
+                    <div class="cover-title">國家人權博物館參訪報告</div>
+                    <div class="cover-subtitle">歷史記憶與 AI 的跨時空對話</div>
+                    
+                    <table class="cover-table">
+                        <tr>
+                            <td class="cover-label">班級 / 系級：</td>
+                            <td class="cover-value">${className}</td>
+                        </tr>
+                        <tr>
+                            <td class="cover-label">學　　　號：</td>
+                            <td class="cover-value">${studentId}</td>
+                        </tr>
+                        <tr>
+                            <td class="cover-label">姓　　　名：</td>
+                            <td class="cover-value">${studentName}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Word 專用換頁符號 (確保在此斷頁) -->
+                <br clear="all" style="page-break-before:always; mso-break-type:page-break" />
+
+                <!-- 以下為第一頁以後的作答內容 -->
+                
+                <!-- 第一部分 -->
+                <h2>第一部分：行前準備與歷史對位</h2>
+                ${createQuestionHeader('1. 先備知識簡答：', '請用自己的話，簡短說明什麼是「白色恐怖」？以及「轉型正義」的核心目的是什麼？')}
+                ${createAnswerBox(getVal('q1-1'))}
+                
+                ${createQuestionHeader('2. 設定參訪焦點：', '挑選一個你最想在現場深入了解的展區、空間或受難者故事，並說明選擇的原因。')}
+                ${createAnswerBox(getVal('q1-2'))}
+
+                <!-- 第二部分 -->
+                <h2>第二部分：實地踏查與感受紀錄</h2>
+                ${createQuestionHeader('📸 現場拍攝照片：', '')}
+                ${getImagesHtml('preview-part2')}
+                
+                ${createQuestionHeader('1. 空間的溫度：', '走進你行前設定的「參訪焦點」空間時，你的五官感受是什麼？')}
+                ${createAnswerBox(getVal('q2-1'))}
+                
+                ${createQuestionHeader('2. 故事的重量：', '哪一件文物或故事最讓你震撼？請簡述背景並寫下觸動你的原因。')}
+                ${createAnswerBox(getVal('q2-2'))}
+
+                <!-- 第三部分 -->
+                <h2>第三部分：融入 AI 元素——跨時空的科技對話</h2>
+                <p style="font-size: 12pt; font-weight: bold; color: #b91c1c; background-color: #fef2f2; padding: 8px; border: 1px solid #fca5a5;">
+                    學生選擇：【 任務 ${selectedTask} 】
+                </p>
+            `;
+
+            if (selectedTask === 'A') {
+                wordHtml += `
+                    ${createQuestionHeader('1. 提示詞 (Prompt)：', '請貼上你輸入給 AI 的角色設定與問題。')}
+                    ${createAnswerBox(getVal('taskA-1'))}
+                    
+                    ${createQuestionHeader('2. AI 回覆對話紀錄：', '請貼上 AI 模擬受難者的回覆內容。')}
+                    ${createAnswerBox(getVal('taskA-2'))}
+                    
+                    ${createQuestionHeader('3. AI 批判與反思：', 'AI 的回答符合史實嗎？有沒有不合理的用語？')}
+                    ${createAnswerBox(getVal('taskA-3'))}
+                `;
+            } else {
+                wordHtml += `
+                    ${createQuestionHeader('1. 繪圖提示詞 (Prompt)：', '請貼上你用來生成歷史情境的詳細提示詞。')}
+                    ${createAnswerBox(getVal('taskB-1'))}
+                    
+                    ${createQuestionHeader('📸 2. AI 生成的圖像：', '')}
+                    ${getImagesHtml('preview-part3')}
+                    
+                    ${createQuestionHeader('3. 創作理念與反思：', '這張圖片有成功傳達氛圍嗎？為何選擇這些提示詞？')}
+                    ${createAnswerBox(getVal('taskB-2'))}
+                `;
+            }
+
+            wordHtml += `
+                <!-- 第四部分 -->
+                <h2>第四部分：現代連結與總結反思</h2>
+                ${createQuestionHeader('1. 人權的現代意義：', '走出博物館，回到 21 世紀的今天。你認為台灣或世界上，還有哪些權利正在受到侵害？')}
+                ${createAnswerBox(getVal('q4-1'))}
+                
+                ${createQuestionHeader('2. 總結：', '這次參訪加上 AI 的實作體驗，對你理解「人權」與「自由」有什麼樣的改變或啟發？')}
+                ${createAnswerBox(getVal('q4-2'))}
+
+            </body>
+            </html>
+            `;
+
+            const blob = new Blob(['\ufeff', wordHtml], {
+                type: 'application/msword'
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // ========== 初始化：頁面載入時還原儲存的資料並設定自動儲存 ==========
+        window.addEventListener('DOMContentLoaded', function() {
+            // 還原儲存的表單資料
+            loadFormData();
+            // 設定自動儲存監聽
+            setupAutoSave();
+        });
+    </script>
+</body>
+</html>
